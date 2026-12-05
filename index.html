@@ -119,6 +119,15 @@ footer q{display:block;font-family:var(--display);font-style:italic;font-weight:
 a.card{color:inherit;text-decoration:none}
 .card .ph.plain{transform:none}
 .more .grid{padding-bottom:28px}
+.pick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:14px;padding:12px 14px;background:var(--panel2);border:2px solid var(--line);border-radius:10px}
+.pick .box{flex:none;width:26px;height:26px;border-radius:6px;border:2px solid var(--cream);display:grid;place-items:center;transform:skewX(-8deg)}
+.pick b{font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;display:block}
+.pick small{color:var(--mute);display:block}
+.pick[aria-pressed="true"]{border-color:var(--red);background:#1b1210}
+.pick[aria-pressed="true"] .box{background:var(--red);border-color:var(--red)}
+.pick[aria-pressed="true"] .box::after{content:"";width:12px;height:7px;border-left:3px solid var(--cream);border-bottom:3px solid var(--cream);transform:rotate(-45deg) translate(1px,-1px)}
+.line .pk{grid-column:1/-1;justify-self:start;border:2px solid var(--line);background:var(--panel2);color:var(--cream);border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:600;margin-top:4px}
+.line .pk[aria-pressed="true"]{background:var(--red);border-color:var(--red)}
 
 </style>
 </head>
@@ -129,9 +138,9 @@ a.card{color:inherit;text-decoration:none}
     <div class="eyebrow">Official family drop</div>
     <h1><span>GG Fam</span><span class="g">Merch</span><span>Orders</span></h1>
   </div>
-  <p class="lede">Pick what you want and send your list. Felicia places the real order, so nobody pays on this page.</p>
+  <p class="lede">Make your Christmas list. Mark the one you want most as your Christmas pick, and add anything extra you want to order for yourself. Felicia places the real order, so nobody pays on this page.</p>
   <ul class="steps">
-    <li><b>1</b>Tap a design</li><li><b>2</b>Pick item, color and size</li><li><b>3</b>Send it with the family code</li>
+    <li><b>1</b>Tap a design</li><li><b>2</b>Pick item, color and size</li><li><b>3</b>Mark your Christmas pick</li><li><b>4</b>Send it with the family code</li>
   </ul>
 </header>
 
@@ -178,6 +187,7 @@ a.card{color:inherit;text-decoration:none}
     <div class="lbl">How many</div>
     <div class="qty"><button type="button" id="qMinus" aria-label="One fewer">−</button><output id="qVal">1</output><button type="button" id="qPlus" aria-label="One more">+</button></div>
     <div class="cost"><div>Est. production cost<small>What it costs to make. Shipping not included.</small></div><b id="pCost"></b></div>
+    <button class="pick" type="button" id="pickBtn" aria-pressed="false"><span class="box" aria-hidden="true"></span><span><b>This is my Christmas pick</b><small>Leave it off for extras you are ordering for yourself.</small></span></button>
     <button class="btn" type="button" id="addBtn">Add to my order</button>
   </div>
 </div>
@@ -190,6 +200,7 @@ a.card{color:inherit;text-decoration:none}
       <div id="oLines"></div>
       <div class="sum"><span>Est. production cost</span><span id="oTotal"></span></div>
       <div class="fine">Estimate only. Shipping is not included.</div>
+      <div class="fine" id="pickNote"></div>
       <div class="field"><label for="fName">Your name</label><input id="fName" maxlength="60" autocomplete="name" placeholder="So Felicia knows whose order this is"></div>
       <div class="field"><label for="fContact">Phone or email (optional)</label><input id="fContact" maxlength="80" placeholder="Only if Felicia might need to ask you something"></div>
       <div class="field"><label for="fNote">Note (optional)</label><textarea id="fNote" maxlength="400" placeholder="Anything Felicia should know"></textarea></div>
@@ -256,7 +267,7 @@ function renderGrid(){
 /* ---- product sheet ---- */
 var cur = null;
 function openProduct(d){
-  cur = {d:d, g:'T', color:'Black', size:null, qty:1, view: d.back ? 'back' : 'front'};
+  cur = {d:d, g:'T', color:'Black', size:null, qty:1, pick:false, view: d.back ? 'back' : 'front'};
   $('pName').textContent = d.n; $('pGroup').textContent = d.tag;
   renderProduct(); show('pScrim');
 }
@@ -282,17 +293,19 @@ function renderProduct(){
   pick($('pColors'), COLORS, cur.color, null, function(c){cur.color=c;}, true);
   pick($('pSizes'), SIZES, cur.size, function(s){return s;}, function(s){cur.size=s;});
   $('qVal').textContent = cur.qty;
+  $('pickBtn').setAttribute('aria-pressed', String(cur.pick));
   var c = costOf(d, cur.g, cur.size || 'S');
   $('pCost').textContent = (cur.size ? '' : 'from ') + money(c * (cur.size ? cur.qty : 1));
   $('addBtn').textContent = cur.size ? 'Add to my order' : 'Pick a size';
   $('addBtn').disabled = !cur.size;
 }
 $('qMinus').onclick = function(){ cur.qty = Math.max(1, cur.qty-1); renderProduct(); };
+$('pickBtn').onclick = function(){ cur.pick = !cur.pick; renderProduct(); };
 $('qPlus').onclick = function(){ cur.qty = Math.min(10, cur.qty+1); renderProduct(); };
 $('addBtn').onclick = function(){
   if(!cur.size) return;
   var d = cur.d, G = CAT.g[cur.g];
-  cart.push({design:d.n, garment:G.name, color:cur.color, size:cur.size, qty:cur.qty, cost:costOf(d,cur.g,cur.size), productId:d.p[cur.g]});
+  cart.push({design:d.n, garment:G.name, color:cur.color, size:cur.size, qty:cur.qty, cost:costOf(d,cur.g,cur.size), productId:d.p[cur.g], pick:cur.pick});
   saveCart(); renderBar(); hide('pScrim');
 };
 
@@ -314,9 +327,15 @@ function renderOrder(){
     row.appendChild(el('div','s', i.garment + ' · ' + i.color + ' · ' + i.size));
     var rm = el('button',null,'Remove'); rm.type='button';
     rm.onclick = function(){ cart.splice(idx,1); saveCart(); renderBar(); if(cart.length) renderOrder(); else hide('oScrim'); };
-    row.appendChild(rm); box.appendChild(row);
+    row.appendChild(rm);
+    var pk = el('button','pk', i.pick ? 'My Christmas pick' : 'Mark as my Christmas pick'); pk.type='button';
+    pk.setAttribute('aria-pressed', String(!!i.pick));
+    pk.onclick = function(){ i.pick = !i.pick; saveCart(); renderOrder(); };
+    row.appendChild(pk); box.appendChild(row);
   });
   $('oTotal').textContent = money(cartTotal());
+  var np = cart.filter(function(i){return i.pick;}).length;
+  $('pickNote').textContent = np ? (np===1 ? '1 item is marked as your Christmas pick.' : np + ' items are marked as Christmas picks.') : 'Nothing is marked as your Christmas pick yet. Tap "Mark as my Christmas pick" on the one you want most.';
 }
 $('openOrder').onclick = function(){ $('oForm').hidden=false; $('oDone').hidden=true; $('oErr').textContent=''; renderOrder(); show('oScrim'); };
 function server(payload, ok, fail){
