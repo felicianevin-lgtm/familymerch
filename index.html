@@ -455,5 +455,21 @@ $('fGo').onclick = function(){ openProduct(byId(feat.id)); };
 
 renderFeature(); renderChips(); renderGrid(); renderBar();
 </script>
+<audio id="song" src="we-rode.mp3" preload="none" loop></audio>
+<button id="songBtn" type="button" aria-label="Turn music off" title="We Rode by Shmitty G" style="position:fixed;right:12px;bottom:92px;z-index:60;width:46px;height:46px;border-radius:50%;border:2px solid #e72312;background:#070c0d;color:#1fa83f;font:700 18px/1 sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)"><span id="songIco" aria-hidden="true">&#9834;</span><span id="songTxt" hidden></span></button>
+<script>
+(function(){
+  var a=document.getElementById('song'),b=document.getElementById('songBtn'),i=document.getElementById('songIco'),t=document.getElementById('songTxt');
+  var off=false; try{off=localStorage.getItem('ggfam-music')==='off';}catch(e){}
+  a.volume=0.5;
+  function paint(){var on=!a.paused; i.innerHTML=on?'&#10074;&#10074;':'&#9834;'; t.textContent=on?'We Rode: Shmitty G':'Play "We Rode"'; b.setAttribute('aria-label',on?'Turn music off':'Turn music on');}
+  function start(){ if(off||!a.paused) return; var p=a.play(); if(p&&p.catch) p.catch(function(){}); }
+  a.addEventListener('play',paint); a.addEventListener('pause',paint);
+  b.addEventListener('click',function(e){ e.stopPropagation(); if(a.paused){off=false; a.play();} else {off=true; a.pause();} try{localStorage.setItem('ggfam-music',off?'off':'on');}catch(e){} });
+  /* Phones and browsers only allow sound after a tap, so: try right away, then start on the first tap or key. */
+  start();
+  ['pointerdown','keydown','touchend'].forEach(function(ev){ document.addEventListener(ev,function(e){ if(b.contains(e.target)) return; start(); },{passive:true}); });
+})();
+</script>
 </body>
 </html>
