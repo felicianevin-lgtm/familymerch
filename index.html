@@ -528,7 +528,7 @@ renderFeature(); renderChips(); renderGrid(); renderBar();
     </div>
     <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px">Volume<input type="range" id="mpVol" min="0" max="100" value="50" aria-label="Volume" style="flex:1;accent-color:#1fa83f"></label>
   </div>
-  <button id="songBtn" type="button" aria-label="Music controls" aria-expanded="false" title="Music" style="display:block;margin-left:auto;width:46px;height:46px;border-radius:50%;border:2px solid #e72312;background:#070c0d;color:#1fa83f;font:700 18px/1 sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)"><span id="songIco" aria-hidden="true">&#9834;</span></button>
+  <button id="songBtn" type="button" aria-label="Music controls" aria-expanded="false" title="Music" style="display:flex;align-items:center;gap:8px;margin-left:auto;max-width:min(260px,calc(100vw - 24px));height:46px;padding:0 16px 0 12px;border-radius:999px;border:2px solid #f7eed7;background:#1fa83f;color:#070c0d;font:800 14px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.55),0 0 0 3px #e72312"><span id="songIco" aria-hidden="true" style="font-size:20px;line-height:1">&#9834;</span><span id="songLbl" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Music</span></button>
 </div>
 <script>
 (function(){
@@ -544,7 +544,7 @@ renderFeature(); renderChips(); renderGrid(); renderBar();
     var on=!a.paused;
     g('mpPlay').innerHTML=on?'&#10074;&#10074;':'&#9654;'; g('mpPlay').setAttribute('aria-label',on?'Pause':'Play');
     g('mpMute').innerHTML=a.muted?'&#128263;':'&#128266;'; g('mpMute').setAttribute('aria-label',a.muted?'Unmute':'Mute');
-    g('songIco').innerHTML=on&&!a.muted?'&#9835;':'&#9834;'; btn.style.color=on&&!a.muted?'#1fa83f':'#a9a798';
+    g('songIco').innerHTML=on&&!a.muted?'&#9835;':'&#9834;'; btn.style.background=on&&!a.muted?'#1fa83f':'#f7eed7'; g('songLbl').textContent=on?(a.muted?'Muted: ':'Playing: ')+LIST[n][0]:'Music: tap to play';
   }
   function skip(d){ var was=!a.paused||!off; load(n+d); if(was){ off=false; remember(); play(); } }
   load(0);
