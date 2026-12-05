@@ -260,7 +260,7 @@ function renderGrid(){
   CAT.d.filter(function(d){return activeGroup==='All' || d.grp.indexOf(activeGroup) > -1;}).forEach(function(d){
     var b = el('button','card'); b.type='button';
     var im = el('img','ph'); im.loading='lazy'; im.alt = d.n + ' on a black t-shirt';
-    im.src = mockUrl(d,'T','Black', d.back ? 'back' : 'front');
+    im.src = mockUrl(d,'T','Black','front');
     var m = el('div','meta');
     m.appendChild(el('div','nm',d.n));
     m.appendChild(el('div','sub',d.tag + (d.kp ? ' · adult + kids sizes' : '')));
@@ -274,7 +274,7 @@ function renderGrid(){
 /* ---- product sheet ---- */
 var cur = null;
 function openProduct(d){
-  cur = {d:d, g:'T', kids:false, color:'Black', size:null, qty:1, pick:false, view: d.back ? 'back' : 'front'};
+  cur = {d:d, g:'T', kids:false, color:'Black', size:null, qty:1, pick:false, view:'front'};
   $('pName').textContent = d.n; $('pGroup').textContent = d.tag;
   renderProduct(); show('pScrim');
 }
@@ -298,7 +298,7 @@ function renderProduct(){
   var im = $('pImg'); im.src = mockUrl(d, cur.g, cur.color, cur.view, cur.kids);
   im.alt = d.n + ', ' + cur.color + ' ' + (cur.kids ? 'kids ' : '') + G.name + ', ' + cur.view;
   var v = $('pViews'); v.hidden = !d.back;
-  if(d.back) pick(v, ['back','front'], cur.view, function(x){return x==='back'?'Back':'Front';}, function(x){cur.view=x;});
+  if(d.back) pick(v, ['front','back'], cur.view, function(x){return x==='back'?'Back':'Front';}, function(x){cur.view=x;});
   $('pBlank').textContent = G.blank;
   pick($('pGarment'), GKEYS, cur.g, function(k){return CAT.g[k].name;}, function(k){cur.g=k;});
   $('pSizeNote').textContent = cur.kids ? 'Youth sizes' : 'Unisex adult';
