@@ -201,6 +201,7 @@ a.card{color:inherit;text-decoration:none}
       <button class="x" type="button" data-close aria-label="Close">✕</button>
     </div>
     <img class="mock" id="pImg" alt="">
+    <div style="text-align:center;font-size:12px;opacity:.75;margin:4px 0 2px">Tap the picture to see it up close</div>
     <div class="views" id="pViews" hidden></div>
     <div id="pFitWrap" hidden><div class="lbl">Fit <span>This design comes in kids sizes too</span></div><div class="seg" id="pFit"></div></div>
     <div class="lbl">Item <span id="pBlank"></span></div><div class="seg" id="pGarment"></div>
@@ -408,6 +409,37 @@ function hide(id){ $(id).hidden = true; document.body.style.overflow = ''; }
   $(id).addEventListener('click', function(e){ if(e.target === $(id) || e.target.closest('[data-close]')) hide(id); });
 });
 document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ hide('pScrim'); hide('oScrim'); } });
+/* ---- close-up view of a shirt picture ---- */
+document.addEventListener('DOMContentLoaded', function(){
+  var box=$('zoomBox'), pan=$('zoomPan'), zi=$('zoomImg'), z=1, LEVELS=[1,2,3.5];
+  function base(){ return Math.min(pan.clientWidth, pan.clientHeight); }
+  function setZoom(n, fx, fy){
+    var old=zi.clientWidth||base(); fx = fx==null ? .5 : fx; fy = fy==null ? .5 : fy;
+    z=n; var w=Math.round(base()*z); zi.style.width=w+'px'; zi.style.height=w+'px';
+    zi.style.marginTop = Math.max(0,(pan.clientHeight-w)/2)+'px';
+    zi.style.cursor = z>=LEVELS[LEVELS.length-1] ? 'zoom-out' : 'zoom-in';
+    pan.scrollLeft = fx*w - pan.clientWidth/2; pan.scrollTop = fy*w - pan.clientHeight/2;
+    $('zoomHint').hidden = z>1;
+  }
+  function open(src, alt){ zi.src = src + (src.indexOf('s=2048')<0 ? '&s=2048' : ''); zi.alt = alt + ', close-up'; box.hidden=false; setZoom(1); $('zoomX').focus(); }
+  function close(){ box.hidden=true; zi.removeAttribute('src'); }
+  function step(d){ var i=LEVELS.indexOf(z)+d; if(i>=0 && i<LEVELS.length) setZoom(LEVELS[i]); }
+  zi.addEventListener('click', function(e){
+    var r=zi.getBoundingClientRect(), fx=(e.clientX-r.left)/r.width, fy=(e.clientY-r.top)/r.height, i=LEVELS.indexOf(z);
+    if(i<LEVELS.length-1) setZoom(LEVELS[i+1], fx, fy); else setZoom(1);
+  });
+  /* drag to move around with a mouse */
+  var drag=null;
+  pan.addEventListener('mousedown', function(e){ drag={x:e.clientX,y:e.clientY,l:pan.scrollLeft,t:pan.scrollTop,moved:false}; e.preventDefault(); });
+  window.addEventListener('mousemove', function(e){ if(!drag) return; var dx=e.clientX-drag.x, dy=e.clientY-drag.y; if(Math.abs(dx)+Math.abs(dy)>5) drag.moved=true; pan.scrollLeft=drag.l-dx; pan.scrollTop=drag.t-dy; });
+  window.addEventListener('mouseup', function(){ if(drag && drag.moved){ var stop=function(e){ e.stopPropagation(); zi.removeEventListener('click', stop, true); }; zi.addEventListener('click', stop, true); setTimeout(function(){ zi.removeEventListener('click', stop, true); }, 50); } drag=null; });
+  $('zoomIn').onclick=function(){ step(1); }; $('zoomOut').onclick=function(){ step(-1); }; $('zoomX').onclick=close;
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && !box.hidden){ e.stopImmediatePropagation(); close(); } }, true);
+  window.addEventListener('resize', function(){ if(!box.hidden) setZoom(z); });
+  var pi=$('pImg'); pi.style.cursor='zoom-in'; pi.title='Tap to see it up close';
+  pi.addEventListener('click', function(){ if(pi.src) open(pi.src, pi.alt); });
+});
+
 
 /* ---- featured: My ___ is a YouTuber ---- */
 var feat = CAT.featured[0];
@@ -455,6 +487,15 @@ $('fGo').onclick = function(){ openProduct(byId(feat.id)); };
 
 renderFeature(); renderChips(); renderGrid(); renderBar();
 </script>
+<div id="zoomBox" hidden style="position:fixed;inset:0;z-index:80;background:#000">
+  <div id="zoomPan" style="position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;text-align:center"><img id="zoomImg" alt="" style="display:block;margin:0 auto;max-width:none;cursor:zoom-in;touch-action:pan-x pan-y pinch-zoom"></div>
+  <div style="position:fixed;top:12px;right:12px;display:flex;gap:8px;z-index:81">
+    <button type="button" id="zoomOut" aria-label="Zoom out" style="width:46px;height:46px;border-radius:50%;border:2px solid #f7eed7;background:#070c0d;color:#f7eed7;font:700 24px/1 sans-serif;cursor:pointer">&minus;</button>
+    <button type="button" id="zoomIn" aria-label="Zoom in" style="width:46px;height:46px;border-radius:50%;border:2px solid #f7eed7;background:#070c0d;color:#f7eed7;font:700 24px/1 sans-serif;cursor:pointer">+</button>
+    <button type="button" id="zoomX" aria-label="Close close-up" style="width:46px;height:46px;border-radius:50%;border:2px solid #e72312;background:#070c0d;color:#f7eed7;font:700 20px/1 sans-serif;cursor:pointer">&#10005;</button>
+  </div>
+  <div id="zoomHint" style="position:fixed;left:0;right:0;bottom:14px;text-align:center;color:#f7eed7;font-size:13px;pointer-events:none;text-shadow:0 1px 4px #000">Tap the shirt to zoom in. Drag or scroll to move around.</div>
+</div>
 <audio id="song" src="we-rode.mp3" preload="none" loop></audio>
 <button id="songBtn" type="button" aria-label="Turn music off" title="We Rode by Shmitty G" style="position:fixed;right:12px;bottom:92px;z-index:60;width:46px;height:46px;border-radius:50%;border:2px solid #e72312;background:#070c0d;color:#1fa83f;font:700 18px/1 sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)"><span id="songIco" aria-hidden="true">&#9834;</span><span id="songTxt" hidden></span></button>
 <script>
