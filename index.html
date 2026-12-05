@@ -409,6 +409,23 @@ function hide(id){ $(id).hidden = true; document.body.style.overflow = ''; }
   $(id).addEventListener('click', function(e){ if(e.target === $(id) || e.target.closest('[data-close]')) hide(id); });
 });
 document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ hide('pScrim'); hide('oScrim'); } });
+/* ---- a link like #p=<product id>&c=<color> opens that exact design (used by the order sheet) ---- */
+document.addEventListener('DOMContentLoaded', function(){
+  var m = /[#&]p=([0-9a-f]{24})/.exec(location.hash); if(!m) return;
+  var cm = /[#&]c=([^&]+)/.exec(location.hash), color = cm ? decodeURIComponent(cm[1]) : null, id = m[1], hit = null;
+  CAT.d.concat(CAT.x || []).some(function(d){
+    var k;
+    for(k in (d.p||{})) if(d.p[k]===id){ hit={d:d,g:k,kids:false}; return true; }
+    for(k in (d.kp||{})) if(d.kp[k]===id){ hit={d:d,g:k,kids:true}; return true; }
+    for(k in (d.gs||{})) if(d.gs[k].pid===id){ hit={d:d,g:k,kids:false}; return true; }
+    return false;
+  });
+  if(!hit) return;
+  openProduct(hit.d); cur.g = hit.g; cur.kids = hit.kids;
+  var G = GI(cur.g, cur.kids, hit.d);
+  cur.color = (color && G.colors[color]) ? color : (G.colors[cur.color] ? cur.color : (G.def || Object.keys(G.colors)[0]));
+  renderProduct();
+});
 /* ---- close-up view of a shirt picture ---- */
 document.addEventListener('DOMContentLoaded', function(){
   var box=$('zoomBox'), pan=$('zoomPan'), zi=$('zoomImg'), z=1, LEVELS=[1,2,3.5];
