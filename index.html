@@ -513,20 +513,52 @@ renderFeature(); renderChips(); renderGrid(); renderBar();
   </div>
   <div id="zoomHint" style="position:fixed;left:0;right:0;bottom:14px;text-align:center;color:#f7eed7;font-size:13px;pointer-events:none;text-shadow:0 1px 4px #000">Tap the shirt to zoom in. Drag or scroll to move around.</div>
 </div>
-<audio id="song" src="we-rode.mp3" preload="none" loop></audio>
-<button id="songBtn" type="button" aria-label="Turn music off" title="We Rode by Shmitty G" style="position:fixed;right:12px;bottom:92px;z-index:60;width:46px;height:46px;border-radius:50%;border:2px solid #e72312;background:#070c0d;color:#1fa83f;font:700 18px/1 sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)"><span id="songIco" aria-hidden="true">&#9834;</span><span id="songTxt" hidden></span></button>
+<audio id="song" preload="none"></audio>
+<div id="mp" style="position:fixed;right:12px;bottom:92px;z-index:60;font-family:inherit">
+  <div id="mpPanel" hidden style="width:min(280px,calc(100vw - 24px));margin-bottom:8px;padding:12px;border-radius:16px;border:2px solid #e72312;background:#070c0d;color:#f7eed7;box-shadow:0 6px 20px rgba(0,0,0,.6)">
+    <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#1fa83f;font-weight:700">Shmitty G playlist</div>
+    <div id="mpTitle" aria-live="polite" style="font-weight:700;font-size:15px;margin:2px 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">We Rode</div>
+    <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+      <button type="button" id="mpPrev" aria-label="Previous song" style="width:40px;height:40px;border-radius:50%;border:2px solid #2a3a3c;background:#0d1516;color:#f7eed7;font:700 15px/1 sans-serif;cursor:pointer;flex:0 0 auto">&#9198;</button>
+      <button type="button" id="mpPlay" aria-label="Play" style="width:48px;height:48px;border-radius:50%;border:2px solid #1fa83f;background:#0d1516;color:#f7eed7;font:700 15px/1 sans-serif;cursor:pointer;flex:0 0 auto">&#9654;</button>
+      <button type="button" id="mpNext" aria-label="Next song" style="width:40px;height:40px;border-radius:50%;border:2px solid #2a3a3c;background:#0d1516;color:#f7eed7;font:700 15px/1 sans-serif;cursor:pointer;flex:0 0 auto">&#9197;</button>
+      <button type="button" id="mpMute" aria-label="Mute" style="width:40px;height:40px;border-radius:50%;border:2px solid #2a3a3c;background:#0d1516;color:#f7eed7;font:700 15px/1 sans-serif;cursor:pointer;flex:0 0 auto">&#128266;</button>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px">Volume<input type="range" id="mpVol" min="0" max="100" value="50" aria-label="Volume" style="flex:1;accent-color:#1fa83f"></label>
+  </div>
+  <button id="songBtn" type="button" aria-label="Music controls" aria-expanded="false" title="Music" style="display:block;margin-left:auto;width:46px;height:46px;border-radius:50%;border:2px solid #e72312;background:#070c0d;color:#1fa83f;font:700 18px/1 sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)"><span id="songIco" aria-hidden="true">&#9834;</span></button>
+</div>
 <script>
 (function(){
-  var a=document.getElementById('song'),b=document.getElementById('songBtn'),i=document.getElementById('songIco'),t=document.getElementById('songTxt');
-  var off=false; try{off=localStorage.getItem('ggfam-music')==='off';}catch(e){}
+  var LIST=[['We Rode','we-rode'],['Spawn In','spawn-in'],['Headset On','headset-on'],["It's a Game",'its-a-game'],['Clip That','clip-that'],['Queue Up','queue-up'],['Run It Back','run-it-back'],['Kings','kings']];
+  var g=function(id){return document.getElementById(id);};
+  var a=g('song'),box=g('mp'),panel=g('mpPanel'),btn=g('songBtn'),n=0,off=false;
+  try{off=localStorage.getItem('ggfam-music')==='off';}catch(e){}
   a.volume=0.5;
-  function paint(){var on=!a.paused; i.innerHTML=on?'&#10074;&#10074;':'&#9834;'; t.textContent=on?'We Rode: Shmitty G':'Play "We Rode"'; b.setAttribute('aria-label',on?'Turn music off':'Turn music on');}
-  function start(){ if(off||!a.paused) return; var p=a.play(); if(p&&p.catch) p.catch(function(){}); }
-  a.addEventListener('play',paint); a.addEventListener('pause',paint);
-  b.addEventListener('click',function(e){ e.stopPropagation(); if(a.paused){off=false; a.play();} else {off=true; a.pause();} try{localStorage.setItem('ggfam-music',off?'off':'on');}catch(e){} });
+  function load(i){ n=(i+LIST.length)%LIST.length; a.src='music/'+LIST[n][1]+'.mp3'; g('mpTitle').textContent=LIST[n][0]+' ('+(n+1)+' of '+LIST.length+')'; }
+  function play(){ var p=a.play(); if(p&&p.catch) p.catch(function(){}); }
+  function remember(){ try{localStorage.setItem('ggfam-music',off?'off':'on');}catch(e){} }
+  function paint(){
+    var on=!a.paused;
+    g('mpPlay').innerHTML=on?'&#10074;&#10074;':'&#9654;'; g('mpPlay').setAttribute('aria-label',on?'Pause':'Play');
+    g('mpMute').innerHTML=a.muted?'&#128263;':'&#128266;'; g('mpMute').setAttribute('aria-label',a.muted?'Unmute':'Mute');
+    g('songIco').innerHTML=on&&!a.muted?'&#9835;':'&#9834;'; btn.style.color=on&&!a.muted?'#1fa83f':'#a9a798';
+  }
+  function skip(d){ var was=!a.paused||!off; load(n+d); if(was){ off=false; remember(); play(); } }
+  load(0);
+  a.addEventListener('play',paint); a.addEventListener('pause',paint); a.addEventListener('volumechange',paint);
+  a.addEventListener('ended',function(){ load(n+1); play(); });
+  a.addEventListener('error',function(){ if(!a.paused||!off) setTimeout(function(){ load(n+1); if(!off) play(); },400); });
+  g('mpPlay').onclick=function(){ if(a.paused){ off=false; play(); } else { off=true; a.pause(); } remember(); };
+  g('mpNext').onclick=function(){ skip(1); }; g('mpPrev').onclick=function(){ skip(-1); };
+  g('mpMute').onclick=function(){ a.muted=!a.muted; };
+  g('mpVol').oninput=function(){ a.volume=this.value/100; a.muted=false; };
+  btn.onclick=function(){ panel.hidden=!panel.hidden; btn.setAttribute('aria-expanded',String(!panel.hidden)); };
   /* Phones and browsers only allow sound after a tap, so: try right away, then start on the first tap or key. */
+  function start(){ if(off||!a.paused) return; play(); }
   start();
-  ['pointerdown','keydown','touchend'].forEach(function(ev){ document.addEventListener(ev,function(e){ if(b.contains(e.target)) return; start(); },{passive:true}); });
+  ['pointerdown','keydown','touchend'].forEach(function(ev){ document.addEventListener(ev,function(e){ if(box.contains(e.target)){ return; } if(!panel.hidden && ev==='pointerdown'){ panel.hidden=true; btn.setAttribute('aria-expanded','false'); } start(); },{passive:true}); });
+  paint();
 })();
 </script>
 </body>
