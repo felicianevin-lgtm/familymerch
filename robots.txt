@@ -1,2 +1,9 @@
+# Keep this page out of search results, but let messaging apps build a link preview.
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
 User-agent: *
 Disallow: /
